@@ -1,0 +1,176 @@
+-- Create fresh database
+CREATE DATABASE pawwtection;
+USE pawwtection;
+
+-- ---------------- Users Table ----------------
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone_number VARCHAR(20),
+    address VARCHAR(200),
+    house_no VARCHAR(20),
+    road_no VARCHAR(20),
+    password_hash VARCHAR(255) NOT NULL
+);
+
+-- ---------------- Pet Table ----------------
+CREATE TABLE pet (
+    pet_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    type ENUM('Dog','Cat') NOT NULL,
+    age INT NOT NULL,
+    image_url VARCHAR(255) NOT NULL,
+    species VARCHAR(50),
+    breed VARCHAR(50),
+    foster_records TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Adoption Table ----------------
+CREATE TABLE adoption (
+    adoption_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    pet_id INT NOT NULL,
+    adoption_date DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (pet_id) REFERENCES pet(pet_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- MatchMakerProfile Table ----------------
+CREATE TABLE matchmakerprofile (
+    profile_id INT AUTO_INCREMENT PRIMARY KEY,
+    size VARCHAR(50),
+    age INT,
+    user_id INT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Preference Table ----------------
+CREATE TABLE preference (
+    preference_id INT AUTO_INCREMENT PRIMARY KEY,
+    species VARCHAR(50),
+    profile_id INT,
+    FOREIGN KEY (profile_id) REFERENCES matchmakerprofile(profile_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Rescue Table ----------------
+CREATE TABLE rescue (
+    rescue_id INT AUTO_INCREMENT PRIMARY KEY,
+    status VARCHAR(50),
+    time DATETIME,
+    rescue_condition VARCHAR(100),
+    user_id INT,
+    pet_id INT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (pet_id) REFERENCES pet(pet_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Friends Table ----------------
+CREATE TABLE friends (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    friend_id INT NOT NULL,
+    status ENUM('pending', 'accepted') DEFAULT 'pending',
+    UNIQUE(user_id, friend_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (friend_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Community Table ----------------
+CREATE TABLE community (
+    community_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    location VARCHAR(100)
+);
+
+-- ---------------- UserCommunity Table ----------------
+CREATE TABLE usercommunity (
+    user_id INT,
+    community_id INT,
+    PRIMARY KEY (user_id, community_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (community_id) REFERENCES community(community_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ---------------- Product Table ----------------
+CREATE TABLE product (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100),
+    description TEXT,
+    price DECIMAL(10,2)
+);
+
+-- ---------------- Purchase Table ----------------
+CREATE TABLE purchase (
+    purchase_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    product_id INT,
+    purchase_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES product(product_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+CREATE TABLE pet_medical_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pet_id INT NOT NULL,
+    visit_date DATE NOT NULL,
+    diagnosis TEXT NOT NULL,
+    treatment TEXT NOT NULL,
+    veterinarian VARCHAR(255),
+    notes TEXT,
+    FOREIGN KEY (pet_id) REFERENCES pet(pet_id) ON DELETE CASCADE
+);
+ALTER TABLE pet ADD COLUMN status ENUM('available','lost','found') NOT NULL DEFAULT 'available';
+
+INSERT INTO product (product_name, description, price) VALUES
+('Dog Food (1kg)', 'Food', 450.00),
+('Cat Food (500g)', 'Food', 320.00),
+('Fish Food (200g)', 'Food', 150.00),
+('Dog Collar (Leather)', 'Accessories', 300.00),
+('Cat Harness', 'Accessories', 280.00),
+('Bird Feeder', 'Accessories', 200.00),
+('Cat Toy Ball', 'Toys', 120.00),
+('Chew Toy (Rubber)', 'Toys', 180.00),
+('Bird Swing Toy', 'Toys', 150.00),
+('Pet Shampoo', 'Healthcare', 350.00),
+('Flea & Tick Spray', 'Healthcare', 400.00),
+('Nail Clipper', 'Healthcare', 220.00),
+('Bird Cage (Small)', 'Housing', 2500.00),
+('Dog Bed (Medium)', 'Housing', 1800.00),
+('Cat Scratching Post', 'Housing', 1200.00);
+
+ALTER TABLE MatchMakerProfile
+ADD COLUMN requester_id INT NULL,
+ADD COLUMN match_status ENUM('Pending','Accepted','Rejected') DEFAULT NULL;
+
+ALTER TABLE MatchMakerProfile
+ADD COLUMN image_url VARCHAR(255) NULL;
+ALTER TABLE MatchMakerProfile
+ADD COLUMN photo VARCHAR(255) AFTER user_id;
